@@ -1,87 +1,255 @@
 <!DOCTYPE html>
-<html lang="es"><head>
+<html lang="es">
+<head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#123d24">
-<title>Jorge: La Leyenda del Guerrero</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La Leyenda de Jorge</title>
 <style>
-*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#07150d;font-family:Georgia,serif;overflow:hidden;color:#fff}
-#wrap{position:relative;width:100vw;height:100dvh}
-canvas{width:100%;height:100%;display:block}
-#hud{position:absolute;top:8px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:bold;text-shadow:2px 2px 4px #000;pointer-events:none}
-#screen{position:absolute;inset:0;background:linear-gradient(rgba(10,40,25,.55),rgba(0,0,0,.82));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;z-index:5}
-#screen h1{color:#ffd75e;font-size:44px;text-shadow:3px 3px 0 #5b3413}
-#screen h2{color:#bfffc9;margin:6px}
-#screen p{font-size:18px;line-height:1.45;max-width:680px;margin:12px}
-.big{background:#c99700;color:white;border:3px solid #ffe89a;padding:14px 32px;font-size:21px;border-radius:30px;font-weight:bold;font-family:inherit}
-.controls{position:absolute;bottom:14px;display:flex;gap:10px;z-index:4}
-#L{left:14px}#R{right:14px}
-.btn{width:62px;height:62px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.45);color:#fff;font-size:24px;touch-action:none}
-#msg{position:absolute;top:44px;width:100%;text-align:center;font-weight:bold;font-size:19px;text-shadow:2px 2px 4px #000;pointer-events:none;z-index:3}
-</style></head><body>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b2a3a;font-family:Georgia,serif;color:#fff;touch-action:none}
+#wrap{position:relative;width:100%;height:100dvh}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;top:0;left:0;right:0;padding:10px 14px;display:flex;justify-content:space-between;font-size:18px;text-shadow:2px 2px 0 #000;z-index:3;pointer-events:none}
+#screen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:linear-gradient(#123f57,#0b2a3a)}
+#screen h1{font-size:52px;letter-spacing:4px;color:#ffd94d;text-shadow:3px 3px 0 #7a4b00;line-height:1}
+#screen h2{font-size:20px;letter-spacing:6px;margin:8px 0 14px;font-weight:normal}
+#screen p{font-size:16px;line-height:1.5;max-width:520px;margin-bottom:18px}
+.btn{background:#ffd94d;color:#3a2400;border:3px solid #7a4b00;border-radius:14px;padding:14px 34px;font-size:20px;font-family:Georgia,serif;font-weight:bold;cursor:pointer}
+#controls{position:absolute;left:0;right:0;bottom:14px;z-index:4;display:none;justify-content:space-between;padding:0 16px}
+.side{display:flex;gap:12px}
+.ctl{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);color:#fff;font-size:26px}
+.ctl:active{background:rgba(255,217,77,.6)}
+</style>
+</head>
+<body>
 <div id="wrap">
-<canvas id="g" width="960" height="540"></canvas>
-<div id="hud"><span>❤️ <b id="hp">6</b></span><span id="world">Bosque Olvidado</span><span>💎 <b id="cry">0</b> 🪙 <b id="coin">0</b></span></div>
-<div id="msg"></div>
-<div id="screen"></div>
-<div class="controls" id="L"><button class="btn" id="bl">◀</button><button class="btn" id="br">▶</button></div>
-<div class="controls" id="R"><button class="btn" id="bp">✨</button><button class="btn" id="ba">⚔️</button><button class="btn" id="bj">⬆</button></div>
+<canvas id="game"></canvas>
+<div id="hud"><div id="hearts">❤️❤️❤️</div><div id="score">💎 0</div></div>
+<div id="screen">
+<h1>JORGE</h1>
+<h2>LA LEYENDA</h2>
+<p>El reino cayó en oscuridad. Jorge, el último guardián, debe cruzar el bosque, derrotar a los enemigos y recuperar los cristales.</p>
+<button class="btn" onclick="startGame()">▶ JUGAR</button>
+</div>
+<div id="controls">
+<div class="side">
+<button class="ctl" id="leftBtn">◀</button>
+<button class="ctl" id="rightBtn">▶</button>
+</div>
+<div class="side">
+<button class="ctl" id="jumpBtn">⬆</button>
+<button class="ctl" id="atkBtn">⚔️</button>
+</div>
+</div>
 </div>
 <script>
-const c=document.getElementById('g'),x=c.getContext('2d'),S=document.getElementById('screen');
-let state='menu',keys={},cam=0,t=0,level=0,totalCry=0,totalCoin=0,powers={strength:false,speed:false,cape:false};
-let p,enemies,boss,items,shots,dog;
-const WORLDS=[
-{name:'1. El Bosque Olvidado',sky:'#8fd8ff',far:'#5da97c',tree:'#176b35',ground:'#3f9e4d',boss:'Guardián del Bosque',bossHp:5,color:'#4d7c3a',type:'normal',intro:'Jorge recupera su espada. Aprende a moverte, saltar y atacar.'},
-{name:'2. Guarida de Ruinor',sky:'#ffd9a0',far:'#9a7b68',tree:'#5d4a3a',ground:'#8a6a45',boss:'RUINOR, el Ogro',bossHp:10,color:'#7a5c3e',type:'charge',intro:'Ruinor bloquea la montaña. Esquiva cuando embista.',power:'strength',powerText:'🧚 Sofía: Te doy Fuerza Extraordinaria. Tu espada ahora hace doble daño.'},
-{name:'3. Bosque de Vexar',sky:'#5b5fa6',far:'#33415e',tree:'#1d3329',ground:'#2e5d43',boss:'VEXAR, la Bruja',bossHp:12,color:'#3d8b5f',type:'magic',intro:'Niebla, trampas y hechizos. Aquí encontrarás a Comando 🐕‍🦺',power:'speed',powerText:'🧚 Sofía: Te doy Rapidez. Pulsa ✨ para correr como el viento.'},
-{name:'4. Territorio Vitrox',sky:'#b8f1cc',far:'#7ab648',tree:'#2f7d32',ground:'#69a84f',boss:'Rey Vitrox',bossHp:14,color:'#66bb44',type:'magic',intro:'Los gnomos Vitrox trabajan para Malakor. Cuidado con sus pociones.',power:'cape',powerText:'🧚 Sofía: Te doy la Capa Protectora. Pulsa ✨ en el aire para planear y protegerte.'},
-{name:'5. Castillo de Malakor',sky:'#3b2d5c',far:'#241a3d',tree:'#171126',ground:'#4a3b5c',boss:'DRAVEN, el Dragón',bossHp:16,color:'#b03a3a',type:'fire',intro:'Tormenta sobre el castillo. Draven protege a Malakor.'},
-{name:'Batalla Final',sky:'#2b1035',far:'#1a0b24',tree:'#120818',ground:'#3d2440',boss:'MALAKOR',bossHp:22,color:'#6a2d91',type:'magic',intro:'Malakor: ¡Ven por tu hijo si puedes, guerrero!'}
-];
-function save(){localStorage.setItem('jorge_save',JSON.stringify({level,totalCry,totalCoin,powers}))}
-function load(){try{let s=JSON.parse(localStorage.getItem('jorge_save'));if(s){level=s.level||0;totalCry=s.totalCry||0;totalCoin=s.totalCoin||0;powers=s.powers||powers}}catch(e){}}
-function show(html){S.innerHTML=html;S.style.display='flex'}
-function hide(){S.style.display='none'}
-function msg(m){let e=document.getElementById('msg');e.textContent=m;setTimeout(()=>e.textContent='',3200)}
-function menu(){state='menu';show(`<h1>JORGE</h1><h2>La Leyenda del Guerrero</h2><p>Malakor secuestró a Jorge Jr.<br>Atraviesa 5 mundos y rescátalo.</p><button class="big" onclick="prologue()">▶ JUGAR HISTORIA</button><p><button class="big" onclick="continueGame()">Continuar</button></p><p style="font-size:14px">Gira el teléfono en horizontal · Teclado: flechas, espacio y X</p>`)}
-function prologue(){level=0;totalCry=0;totalCoin=0;powers={strength:false,speed:false,cape:false};save();
-show(`<h2>Prólogo</h2><p>🌙 Una noche tranquila, Jorge dormía con Sofía y Jorge Jr.</p><p>💜 Malakor apareció entre sombras y se llevó al bebé.</p><p>⚔️ Jorge tomó su armadura y su espada:<br><b>“Voy por ti, hijo.”</b></p><button class="big" onclick="mapScreen()">Ver el mapa</button>`)}
-function continueGame(){load();mapScreen()}
-function mapScreen(){state='map';
-let dots=WORLDS.slice(0,5).map((w,i)=>`<div style="font-size:30px">${i<level?'✅':i===level?'⭐':'🔒'}<div style="font-size:12px">${w.name.split('. ')[1]}</div></div>`).join('<div style="font-size:26px">➜</div>');
-show(`<h2>🗺️ Mapa del Reino</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center">${dots}</div><p>${WORLDS[level].intro}</p><button class="big" onclick="startLevel()">Entrar a ${WORLDS[level].name}</button>`)}
-function startLevel(){hide();state='play';cam=0;shots=[];
-p={x:70,y:390,vx:0,vy:0,dir:1,hp:6,ground:false,atk:0,inv:0,dash:0};
-dog={x:30,y:430,dir:1};
-let w=WORLDS[level];document.getElementById('world').textContent=w.name;
-enemies=[650,1050,1450].map((ex,i)=>({x:ex,y:398,hp:2,dir:-1,vx:-1.1,color:level===3?'#66bb44':'#4d7c3a',hit:0}));
-boss={x:2050,y:level===4?300:360,hp:w.bossHp,max:w.bossHp,dir:-1,vx:-1,hit:0,timer:0,active:false};
-items=[];
-[350,800,1250,1700].forEach((ix,i)=>items.push({x:ix,y:i%2?305:360,kind:'cry',taken:false}));
-[500,950,1400,1850].forEach(ix=>items.push({x:ix,y:405,kind:'coin',taken:false}));
-updateHud();msg(w.name);save()}
-function updateHud(){document.getElementById('hp').textContent=p?p.hp:6;document.getElementById('cry').textContent=totalCry;document.getElementById('coin').textContent=totalCoin}
-function jump(){if(state==='play'&&p.ground){p.vy=-15;p.ground=false}}
-function attack(){if(state==='play'&&p.atk<=0)p.atk=14}
-function power(){if(state!=='play')return;
-if(powers.speed&&p.ground)p.dash=18;
-else if(powers.cape&&!p.ground){p.vy=-4;p.inv=Math.max(p.inv,35);msg('🧥 ¡Capa Protectora!')}
-else if(powers.strength)msg('💪 Fuerza activa: doble daño');
-else msg('✨ Sofía te dará un poder pronto')}
-addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key==='ArrowUp')jump();if(e.key==='x'||e.key==='X')attack();if(e.key==='c'||e.key==='C')power()});
-addEventListener('keyup',e=>keys[e.key]=false);
-function bind(id,key,fn){let b=document.getElementById(id);b.onpointerdown=e=>{e.preventDefault();if(key)keys[key]=true;if(fn)fn()};b.onpointerup=b.onpointerleave=()=>{if(key)keys[key]=false}}
-bind('bl','ArrowLeft');bind('br','ArrowRight');bind('bj',null,jump);bind('ba',null,attack);bind('bp',null,power);
-function hurt(dmg,fromX){if(p.inv>0)return;p.hp-=dmg;p.inv=70;p.x+=(p.x<fromX?-45:45);updateHud();
-if(p.hp<=0){state='dead';show(`<h2>Jorge cayó...</h2><p>Pero un padre nunca se rinde.</p><button class="big" onclick="startLevel()">Intentar otra vez</button>`)}}
-function hitTarget(e){if(p.atk!==10)return;let sx=p.dir>0?p.x+45:p.x-60;
-if(Math.abs(sx-e.x)<70&&Math.abs(p.y-e.y)<85){e.hp-=(powers.strength?2:1);e.hit=10}}
-function levelComplete(){state='win';let w=WORLDS[level];
-if(level>=5)return ending();
-let powerHtml='';
-if(w.power&&!powers[w.power]){powers[w.power]=true;powerHtml=`<p>${w.powerText}</p>`}
-level++;save();
-show(`<h2>⭐ ¡Mundo completado!</h2><p>Derrotaste a ${w.boss}.</p>${powerHtml}<button class="big" onclick="mapScreen()">Seguir en el mapa</button>`)}
-function ending(){state
+var canvas=document.getElementById('game');
+var ctx=canvas.getContext('2d');
+var playing=false;
+var hearts=3;
+var score=0;
+var keys={left:false,right:false};
+var player={x:80,y:0,w:42,h:64,vy:0,ground:0,face:1,atk:0};
+var enemies=[];
+var crystals=[];
+var frame=0;
+
+function resize(){
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+player.ground=canvas.height-130;
+if(player.y===0){player.y=player.ground;}
+}
+window.addEventListener('resize',resize);
+resize();
+
+function spawn(){
+enemies=[];
+crystals=[];
+for(var i=0;i<3;i++){
+enemies.push({x:canvas.width+120+i*260,y:player.ground+14,w:44,h:50,hp:2,speed:1.4+i*0.3});
+}
+for(var j=0;j<5;j++){
+crystals.push({x:220+j*170,y:player.ground-70-(j%2)*50,taken:false});
+}
+}
+
+function startGame(){
+document.getElementById('screen').style.display='none';
+document.getElementById('controls').style.display='flex';
+playing=true;
+hearts=3;
+score=0;
+player.x=80;
+player.y=player.ground;
+player.vy=0;
+spawn();
+updateHud();
+}
+
+function updateHud(){
+var h='';
+for(var i=0;i<hearts;i++){h=h+'❤️';}
+document.getElementById('hearts').textContent=h;
+document.getElementById('score').textContent='💎 '+score;
+}
+
+function jump(){
+if(playing&&player.y>=player.ground){
+player.vy=-15;
+}
+}
+
+function attack(){
+if(!playing){return;}
+player.atk=12;
+for(var i=0;i<enemies.length;i++){
+var e=enemies[i];
+var dx=e.x-player.x;
+if(player.face===1&&dx>0&&dx<95){e.hp=e.hp-1;}
+if(player.face===-1&&dx<0&&dx>-95){e.hp=e.hp-1;}
+}
+}
+
+function bind(id,down,up){
+var el=document.getElementById(id);
+el.addEventListener('pointerdown',function(ev){ev.preventDefault();down();});
+el.addEventListener('pointerup',function(ev){ev.preventDefault();if(up){up();}});
+el.addEventListener('pointerleave',function(){if(up){up();}});
+}
+bind('leftBtn',function(){keys.left=true;player.face=-1;},function(){keys.left=false;});
+bind('rightBtn',function(){keys.right=true;player.face=1;},function(){keys.right=false;});
+bind('jumpBtn',jump,null);
+bind('atkBtn',attack,null);
+
+document.addEventListener('keydown',function(e){
+if(e.key==='ArrowLeft'){keys.left=true;player.face=-1;}
+if(e.key==='ArrowRight'){keys.right=true;player.face=1;}
+if(e.key==='ArrowUp'||e.key===' '){jump();}
+if(e.key==='x'||e.key==='X'){attack();}
+});
+document.addEventListener('keyup',function(e){
+if(e.key==='ArrowLeft'){keys.left=false;}
+if(e.key==='ArrowRight'){keys.right=false;}
+});
+
+function gameOver(win){
+playing=false;
+document.getElementById('controls').style.display='none';
+var s=document.getElementById('screen');
+s.style.display='flex';
+if(win){
+s.innerHTML='<h1>🏆</h1><h2>¡JORGE GANÓ!</h2><p>Recuperaste los cristales y la luz volvió al reino.</p><button class="btn" onclick="startGame()">↻ JUGAR OTRA VEZ</button>';
+}else{
+s.innerHTML='<h1>💀</h1><h2>FIN DEL JUEGO</h2><p>Jorge cayó en el bosque... pero las leyendas nunca mueren.</p><button class="btn" onclick="startGame()">↻ INTENTAR OTRA VEZ</button>';
+}
+}
+
+function update(){
+if(!playing){return;}
+frame=frame+1;
+if(keys.left){player.x=player.x-5;}
+if(keys.right){player.x=player.x+5;}
+if(player.x<0){player.x=0;}
+if(player.x>canvas.width-player.w){player.x=canvas.width-player.w;}
+player.vy=player.vy+0.8;
+player.y=player.y+player.vy;
+if(player.y>player.ground){player.y=player.ground;player.vy=0;}
+if(player.atk>0){player.atk=player.atk-1;}
+
+for(var i=enemies.length-1;i>=0;i--){
+var e=enemies[i];
+e.x=e.x-e.speed;
+if(e.hp<=0){
+enemies.splice(i,1);
+score=score+1;
+updateHud();
+continue;
+}
+if(e.x<-60){e.x=canvas.width+80;}
+var hit=player.x<e.x+e.w&&player.x+player.w>e.x&&player.y<e.y+e.h&&player.y+player.h>e.y;
+if(hit&&player.atk===0){
+hearts=hearts-1;
+updateHud();
+player.x=60;
+e.x=canvas.width+120;
+if(hearts<=0){gameOver(false);}
+}
+}
+for(var j=0;j<crystals.length;j++){
+var c=crystals[j];
+if(!c.taken&&Math.abs(player.x+20-c.x)<45&&Math.abs(player.y+30-c.y)<70){
+c.taken=true;
+score=score+1;
+updateHud();
+}
+}
+if(enemies.length===0){gameOver(true);}
+}
+
+function draw(){
+var g=ctx.createLinearGradient(0,0,0,canvas.height);
+g.addColorStop(0,'#1b5a7a');
+g.addColorStop(1,'#0b2a3a');
+ctx.fillStyle=g;
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle='#ffeeb0';
+ctx.beginPath();
+ctx.arc(canvas.width-90,80,36,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle='#123f2e';
+for(var i=0;i<8;i++){
+var tx=i*(canvas.width/7)-20;
+ctx.beginPath();
+ctx.moveTo(tx,player.ground+66);
+ctx.lineTo(tx+45,player.ground-120);
+ctx.lineTo(tx+90,player.ground+66);
+ctx.fill();
+}
+
+ctx.fillStyle='#1e5c3a';
+ctx.fillRect(0,player.ground+64,canvas.width,canvas.height);
+ctx.fillStyle='#2e8b57';
+ctx.fillRect(0,player.ground+64,canvas.width,8);
+
+ctx.font='30px serif';
+for(var j=0;j<crystals.length;j++){
+if(!crystals[j].taken){ctx.fillText('💎',crystals[j].x,crystals[j].y);}
+}
+
+for(var k=0;k<enemies.length;k++){
+var e=enemies[k];
+ctx.font='48px serif';
+ctx.fillText('👹',e.x,e.y+46);
+ctx.fillStyle='#ff4444';
+ctx.fillRect(e.x,e.y-12,e.hp*22,6);
+}
+
+ctx.font='56px serif';
+if(player.face===1){
+ctx.fillText('🧙',player.x,player.y+56);
+}else{
+ctx.save();
+ctx.translate(player.x+42,0);
+ctx.scale(-1,1);
+ctx.fillText('🧙',0,player.y+56);
+ctx.restore();
+}
+if(player.atk>0){
+ctx.font='40px serif';
+ctx.fillText('⚔️',player.x+(player.face===1?42:-42),player.y+40);
+}
+}
+
+function loop(){
+update();
+draw();
+requestAnimationFrame(loop);
+}
+spawn();
+loop();
+</script>
+</body>
+</html>
