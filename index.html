@@ -2,254 +2,124 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>La Leyenda de Jorge</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JORGE: La leyenda del guerrero</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#0b2a3a;font-family:Georgia,serif;color:#fff;touch-action:none}
-#wrap{position:relative;width:100%;height:100dvh}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hud{position:absolute;top:0;left:0;right:0;padding:10px 14px;display:flex;justify-content:space-between;font-size:18px;text-shadow:2px 2px 0 #000;z-index:3;pointer-events:none}
-#screen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:linear-gradient(#123f57,#0b2a3a)}
-#screen h1{font-size:52px;letter-spacing:4px;color:#ffd94d;text-shadow:3px 3px 0 #7a4b00;line-height:1}
-#screen h2{font-size:20px;letter-spacing:6px;margin:8px 0 14px;font-weight:normal}
-#screen p{font-size:16px;line-height:1.5;max-width:520px;margin-bottom:18px}
-.btn{background:#ffd94d;color:#3a2400;border:3px solid #7a4b00;border-radius:14px;padding:14px 34px;font-size:20px;font-family:Georgia,serif;font-weight:bold;cursor:pointer}
-#controls{position:absolute;left:0;right:0;bottom:14px;z-index:4;display:none;justify-content:space-between;padding:0 16px}
-.side{display:flex;gap:12px}
-.ctl{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);color:#fff;font-size:26px}
-.ctl:active{background:rgba(255,217,77,.6)}
+body{background:#07130b;color:#fff;font-family:Georgia,serif;overflow:hidden;text-align:center}
+#wrap{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(#1d4d2a,#07130b)}
+canvas{width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;background:#87b56b;display:block}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.65));padding:20px}
+h1{color:#ffd83d;font-size:clamp(42px,11vw,110px);letter-spacing:4px;text-shadow:4px 4px 0 #6b3a00}
+h2{font-size:clamp(16px,3.5vw,34px);font-style:italic;margin-bottom:18px}
+#story{max-width:760px;background:rgba(0,0,0,.55);padding:14px;border:2px solid #ffd83d;border-radius:14px;font-size:clamp(14px,2.4vw,21px);line-height:1.45;margin-bottom:18px}
+button{font-family:Georgia,serif;font-weight:bold;border:3px solid #6b3a00;border-radius:16px;background:linear-gradient(#ffe873,#f5a623);color:#3a1e00;cursor:pointer}
+#play{font-size:clamp(24px,5vw,44px);padding:14px 54px}
+#hud{position:absolute;top:8px;left:10px;right:10px;display:none;justify-content:space-between;font-size:clamp(15px,3vw,26px);font-weight:bold;text-shadow:2px 2px 3px #000;pointer-events:none}
+#msg{position:absolute;top:52px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);border:2px solid #ffd83d;border-radius:12px;padding:8px 16px;display:none;max-width:92vw}
+#controls{position:absolute;left:0;right:0;bottom:12px;display:none;justify-content:space-between;padding:0 14px}
+.group{display:flex;gap:12px}
+.ctl{width:72px;height:72px;border-radius:50%;font-size:28px;opacity:.92;touch-action:none}
+@media(max-height:500px){.ctl{width:60px;height:60px}}
 </style>
 </head>
 <body>
 <div id="wrap">
-<canvas id="game"></canvas>
-<div id="hud"><div id="hearts">❤️❤️❤️</div><div id="score">💎 0</div></div>
-<div id="screen">
-<h1>JORGE</h1>
-<h2>LA LEYENDA</h2>
-<p>El reino cayó en oscuridad. Jorge, el último guardián, debe cruzar el bosque, derrotar a los enemigos y recuperar los cristales.</p>
-<button class="btn" onclick="startGame()">▶ JUGAR</button>
+<canvas id="game" width="960" height="540"></canvas>
+<div id="hud"><span id="hp">❤️❤️❤️❤️❤️</span><span>BOSQUE OLVIDADO</span><span id="cr">💎 0/5</span></div>
+<div id="msg"></div>
+<div id="menu">
+<h1>JORGE</h1><h2>La leyenda del guerrero</h2>
+<div id="story">Hace muchos años, Jorge derrotó al mago <b>Malakor</b> y se retiró a vivir en paz con su familia.<br>Pero una noche, Malakor regresó por venganza y secuestró a <b>Jorge Jr.</b><br>Jorge recupera su armadura y su espada. Comienza el rescate.</div>
+<button id="play">▶ JUGAR</button>
+<p style="margin-top:12px">Gira tu teléfono en horizontal</p>
 </div>
 <div id="controls">
-<div class="side">
-<button class="ctl" id="leftBtn">◀</button>
-<button class="ctl" id="rightBtn">▶</button>
-</div>
-<div class="side">
-<button class="ctl" id="jumpBtn">⬆</button>
-<button class="ctl" id="atkBtn">⚔️</button>
-</div>
+<div class="group"><button class="ctl" id="left">◀</button><button class="ctl" id="right">▶</button></div>
+<div class="group"><button class="ctl" id="atk">⚔️</button><button class="ctl" id="jump">⬆</button></div>
 </div>
 </div>
 <script>
-var canvas=document.getElementById('game');
-var ctx=canvas.getContext('2d');
-var playing=false;
-var hearts=3;
-var score=0;
-var keys={left:false,right:false};
-var player={x:80,y:0,w:42,h:64,vy:0,ground:0,face:1,atk:0};
-var enemies=[];
-var crystals=[];
-var frame=0;
-
-function resize(){
-canvas.width=window.innerWidth;
-canvas.height=window.innerHeight;
-player.ground=canvas.height-130;
-if(player.y===0){player.y=player.ground;}
-}
-window.addEventListener('resize',resize);
-resize();
-
-function spawn(){
-enemies=[];
-crystals=[];
-for(var i=0;i<3;i++){
-enemies.push({x:canvas.width+120+i*260,y:player.ground+14,w:44,h:50,hp:2,speed:1.4+i*0.3});
-}
-for(var j=0;j<5;j++){
-crystals.push({x:220+j*170,y:player.ground-70-(j%2)*50,taken:false});
-}
-}
-
-function startGame(){
-document.getElementById('screen').style.display='none';
+const c=document.getElementById('game'),x=c.getContext('2d');
+let playing=false,keys={},cam=0,time=0,msgT=0;
+const P={x:80,y:390,w:44,h:78,vx:0,vy:0,hp:5,face:1,atk:0,hurt:0,ground:true};
+let crystals=[],enemies=[],kills=0,got=0,won=false;
+function reset(){P.x=80;P.y=390;P.hp=5;cam=0;kills=0;got=0;won=false;
+crystals=[350,650,950,1300,1650].map((px,i)=>({x:px,y:330-(i%2)*70,taken:false}));
+enemies=[600,1050,1500].map(px=>({x:px,y:408,w:46,h:62,hp:3,dir:-1,hit:0}));}
+function showMsg(t){const m=document.getElementById('msg');m.textContent=t;m.style.display='block';msgT=260;}
+document.getElementById('play').onclick=()=>{reset();playing=true;
+document.getElementById('menu').style.display='none';
+document.getElementById('hud').style.display='flex';
 document.getElementById('controls').style.display='flex';
-playing=true;
-hearts=3;
-score=0;
-player.x=80;
-player.y=player.ground;
-player.vy=0;
-spawn();
-updateHud();
-}
-
-function updateHud(){
-var h='';
-for(var i=0;i<hearts;i++){h=h+'❤️';}
-document.getElementById('hearts').textContent=h;
-document.getElementById('score').textContent='💎 '+score;
-}
-
-function jump(){
-if(playing&&player.y>=player.ground){
-player.vy=-15;
-}
-}
-
-function attack(){
-if(!playing){return;}
-player.atk=12;
-for(var i=0;i<enemies.length;i++){
-var e=enemies[i];
-var dx=e.x-player.x;
-if(player.face===1&&dx>0&&dx<95){e.hp=e.hp-1;}
-if(player.face===-1&&dx<0&&dx>-95){e.hp=e.hp-1;}
-}
-}
-
-function bind(id,down,up){
-var el=document.getElementById(id);
-el.addEventListener('pointerdown',function(ev){ev.preventDefault();down();});
-el.addEventListener('pointerup',function(ev){ev.preventDefault();if(up){up();}});
-el.addEventListener('pointerleave',function(){if(up){up();}});
-}
-bind('leftBtn',function(){keys.left=true;player.face=-1;},function(){keys.left=false;});
-bind('rightBtn',function(){keys.right=true;player.face=1;},function(){keys.right=false;});
-bind('jumpBtn',jump,null);
-bind('atkBtn',attack,null);
-
-document.addEventListener('keydown',function(e){
-if(e.key==='ArrowLeft'){keys.left=true;player.face=-1;}
-if(e.key==='ArrowRight'){keys.right=true;player.face=1;}
-if(e.key==='ArrowUp'||e.key===' '){jump();}
-if(e.key==='x'||e.key==='X'){attack();}
-});
-document.addEventListener('keyup',function(e){
-if(e.key==='ArrowLeft'){keys.left=false;}
-if(e.key==='ArrowRight'){keys.right=false;}
-});
-
-function gameOver(win){
-playing=false;
-document.getElementById('controls').style.display='none';
-var s=document.getElementById('screen');
-s.style.display='flex';
-if(win){
-s.innerHTML='<h1>🏆</h1><h2>¡JORGE GANÓ!</h2><p>Recuperaste los cristales y la luz volvió al reino.</p><button class="btn" onclick="startGame()">↻ JUGAR OTRA VEZ</button>';
-}else{
-s.innerHTML='<h1>💀</h1><h2>FIN DEL JUEGO</h2><p>Jorge cayó en el bosque... pero las leyendas nunca mueren.</p><button class="btn" onclick="startGame()">↻ INTENTAR OTRA VEZ</button>';
-}
-}
-
-function update(){
-if(!playing){return;}
-frame=frame+1;
-if(keys.left){player.x=player.x-5;}
-if(keys.right){player.x=player.x+5;}
-if(player.x<0){player.x=0;}
-if(player.x>canvas.width-player.w){player.x=canvas.width-player.w;}
-player.vy=player.vy+0.8;
-player.y=player.y+player.vy;
-if(player.y>player.ground){player.y=player.ground;player.vy=0;}
-if(player.atk>0){player.atk=player.atk-1;}
-
-for(var i=enemies.length-1;i>=0;i--){
-var e=enemies[i];
-e.x=e.x-e.speed;
-if(e.hp<=0){
-enemies.splice(i,1);
-score=score+1;
-updateHud();
-continue;
-}
-if(e.x<-60){e.x=canvas.width+80;}
-var hit=player.x<e.x+e.w&&player.x+player.w>e.x&&player.y<e.y+e.h&&player.y+player.h>e.y;
-if(hit&&player.atk===0){
-hearts=hearts-1;
-updateHud();
-player.x=60;
-e.x=canvas.width+120;
-if(hearts<=0){gameOver(false);}
-}
-}
-for(var j=0;j<crystals.length;j++){
-var c=crystals[j];
-if(!c.taken&&Math.abs(player.x+20-c.x)<45&&Math.abs(player.y+30-c.y)<70){
-c.taken=true;
-score=score+1;
-updateHud();
-}
-}
-if(enemies.length===0){gameOver(true);}
-}
-
+showMsg('Sofía, el hada guardiana: Jorge, recoge 5 cristales y derrota a las criaturas de Malakor.');};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function bind(id,k){const b=document.getElementById(id);
+b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));}
+bind('left','arrowleft');bind('right','arrowright');bind('jump','arrowup');bind('atk','x');
+function tree(tx,s){x.fillStyle='#5b3a1e';x.fillRect(tx,470-130*s,22*s,130*s);
+x.fillStyle='#1e6b34';[0,45,90].forEach((o,i)=>{x.beginPath();x.arc(tx+11*s,330*s/1+ (470-330*s)+o*s*.4,(62-i*13)*s,0,7);x.fill()});}
 function draw(){
-var g=ctx.createLinearGradient(0,0,0,canvas.height);
-g.addColorStop(0,'#1b5a7a');
-g.addColorStop(1,'#0b2a3a');
-ctx.fillStyle=g;
-ctx.fillRect(0,0,canvas.width,canvas.height);
-
-ctx.fillStyle='#ffeeb0';
-ctx.beginPath();
-ctx.arc(canvas.width-90,80,36,0,Math.PI*2);
-ctx.fill();
-
-ctx.fillStyle='#123f2e';
-for(var i=0;i<8;i++){
-var tx=i*(canvas.width/7)-20;
-ctx.beginPath();
-ctx.moveTo(tx,player.ground+66);
-ctx.lineTo(tx+45,player.ground-120);
-ctx.lineTo(tx+90,player.ground+66);
-ctx.fill();
+let g=x.createLinearGradient(0,0,0,540);g.addColorStop(0,'#8fd0ff');g.addColorStop(.6,'#cdeeb0');g.addColorStop(1,'#4d8f3a');
+x.fillStyle=g;x.fillRect(0,0,960,540);
+x.fillStyle='#fff3a6';x.beginPath();x.arc(850,75,42,0,7);x.fill();
+x.fillStyle='#6d9e8f';x.beginPath();x.moveTo(0,380);x.lineTo(220,190);x.lineTo(430,380);x.lineTo(650,170);x.lineTo(960,380);x.fill();
+for(let i=0;i<14;i++){let tx=((i*180-cam*.35)%1300+1300)%1300-180;tree(tx,.75+(i%3)*.18);}
+x.fillStyle='#3f7d2c';x.fillRect(0,468,960,72);
+x.fillStyle='#8a623d';x.fillRect(0,468,960,14);
+x.fillStyle='#2c5f22';for(let i=0;i<60;i++){let gx=((i*67-cam)%1000+1000)%1000;x.fillRect(gx,492+(i%4)*10,4,16);}
+crystals.forEach(cr=>{if(cr.taken)return;let sx=cr.x-cam,yy=cr.y+Math.sin(time/18+cr.x)*7;
+x.save();x.translate(sx,yy);x.rotate(Math.sin(time/25)*.25);x.fillStyle='#54d8ff';
+x.beginPath();x.moveTo(0,-28);x.lineTo(17,0);x.lineTo(0,32);x.lineTo(-17,0);x.fill();
+x.fillStyle='#dff8ff';x.beginPath();x.moveTo(0,-28);x.lineTo(8,0);x.lineTo(0,32);x.fill();x.restore();});
+enemies.forEach(e=>{if(e.hp<=0)return;let sx=e.x-cam;
+x.fillStyle=e.hit>0?'#ffdddd':'#3d7a35';x.fillRect(sx,e.y,e.w,e.h);
+x.fillStyle='#2c5a26';x.fillRect(sx-5,e.y-16,56,24);
+x.fillStyle='#fff';x.fillRect(sx+8,e.y+12,9,9);x.fillRect(sx+29,e.y+12,9,9);
+x.fillStyle='#000';x.fillRect(sx+11,e.y+15,4,4);x.fillRect(sx+32,e.y+15,4,4);
+x.fillStyle='#fff';x.beginPath();x.moveTo(sx+13,e.y+38);x.lineTo(sx+19,e.y+50);x.lineTo(sx+25,e.y+38);x.fill();
+x.fillStyle='#000';x.fillRect(sx,e.y-28,46,7);x.fillStyle='#e33';x.fillRect(sx,e.y-28,46*e.hp/3,7);});
+let sx=P.x-cam;
+if(!(P.hurt>0&&Math.floor(time/4)%2)){
+x.fillStyle='#8b1e2d';x.beginPath();x.moveTo(sx+22,P.y+18);x.lineTo(sx+22-P.face*34,P.y+76);x.lineTo(sx+22,P.y+76);x.fill();
+x.fillStyle='#31517d';x.fillRect(sx+10,P.y+48,10,30);x.fillRect(sx+26,P.y+48,10,30);
+x.fillStyle='#c9d2dc';x.fillRect(sx+6,P.y+20,34,34);
+x.fillStyle='#8d99a8';x.fillRect(sx+6,P.y+34,34,6);
+x.fillStyle='#f0bd8f';x.beginPath();x.arc(sx+23,P.y+10,15,0,7);x.fill();
+x.fillStyle='#2b1a10';x.beginPath();x.arc(sx+23,P.y+2,15,Math.PI,0);x.fill();x.fillRect(sx+8,P.y+2,30,6);
+x.fillStyle='#000';x.fillRect(sx+23+P.face*6,P.y+9,3,3);
+x.save();x.translate(sx+23+P.face*20,P.y+34);x.rotate(P.atk>0?P.face*-1.5:P.face*.55);
+x.fillStyle='#e8f2ff';x.fillRect(0,-4,P.face*58,8);x.fillStyle='#d4a017';x.fillRect(P.face*-8,-13,8,26);x.restore();}
+if(won){x.fillStyle='rgba(0,0,0,.65)';x.fillRect(0,0,960,540);x.fillStyle='#ffd83d';
+x.font='bold 52px Georgia';x.textAlign='center';x.fillText('¡BOSQUE OLVIDADO SUPERADO!',480,230);
+x.fillStyle='#fff';x.font='28px Georgia';
+x.fillText('Sofía aparece y concede a Jorge: FUERZA EXTRAORDINARIA',480,290);
+x.fillText('Siguiente mundo: La Guarida de Ruinor',480,340);}
 }
-
-ctx.fillStyle='#1e5c3a';
-ctx.fillRect(0,player.ground+64,canvas.width,canvas.height);
-ctx.fillStyle='#2e8b57';
-ctx.fillRect(0,player.ground+64,canvas.width,8);
-
-ctx.font='30px serif';
-for(var j=0;j<crystals.length;j++){
-if(!crystals[j].taken){ctx.fillText('💎',crystals[j].x,crystals[j].y);}
-}
-
-for(var k=0;k<enemies.length;k++){
-var e=enemies[k];
-ctx.font='48px serif';
-ctx.fillText('👹',e.x,e.y+46);
-ctx.fillStyle='#ff4444';
-ctx.fillRect(e.x,e.y-12,e.hp*22,6);
-}
-
-ctx.font='56px serif';
-if(player.face===1){
-ctx.fillText('🧙',player.x,player.y+56);
-}else{
-ctx.save();
-ctx.translate(player.x+42,0);
-ctx.scale(-1,1);
-ctx.fillText('🧙',0,player.y+56);
-ctx.restore();
-}
-if(player.atk>0){
-ctx.font='40px serif';
-ctx.fillText('⚔️',player.x+(player.face===1?42:-42),player.y+40);
-}
-}
-
-function loop(){
-update();
-draw();
-requestAnimationFrame(loop);
-}
-spawn();
-loop();
+function update(){if(!playing){draw();requestAnimationFrame(update);return;}
+time++;
+let L=keys['arrowleft']||keys['a'],R=keys['arrowright']||keys['d'],
+J=keys['arrowup']||keys['w']||keys[' '],A=keys['x']||keys['j'];
+P.vx=L?-4.4:R?4.4:0;if(L)P.face=-1;if(R)P.face=1;
+if(J&&P.ground){P.vy=-14;P.ground=false;}
+P.vy+=.7;P.x=Math.max(0,Math.min(1900,P.x+P.vx));P.y+=P.vy;
+if(P.y>=390){P.y=390;P.vy=0;P.ground=true;}
+if(A&&P.atk<=0){P.atk=14;enemies.forEach(e=>{if(e.hp>0&&Math.abs((e.x)-(P.x+P.face*55))<62&&Math.abs(e.y-P.y)<85){e.hp--;e.hit=10;e.x+=P.face*24;if(e.hp<=0){kills++;showMsg('Criatura derrotada '+kills+'/3');}}});}
+if(P.atk>0)P.atk--;if(P.hurt>0)P.hurt--;
+enemies.forEach(e=>{if(e.hp<=0)return;if(e.hit>0)e.hit--;
+let d=P.x-e.x;e.dir=d>0?1:-1;if(Math.abs(d)<330)e.x+=e.dir*1.35;
+if(Math.abs(d)<42&&Math.abs(P.y-e.y)<70&&P.hurt<=0){P.hp--;P.hurt=70;P.x-=e.dir*45;
+if(P.hp<=0){showMsg('Jorge cayó... pero se levanta por su hijo.');reset();}}});
+crystals.forEach(cr=>{if(!cr.taken&&Math.abs(cr.x-(P.x+22))<45&&Math.abs(cr.y-(P.y+35))<70){cr.taken=true;got++;showMsg('Cristal recogido '+got+'/5');}});
+cam=Math.max(0,Math.min(1040,P.x-380));
+document.getElementById('hp').textContent='❤️'.repeat(Math.max(0,P.hp));
+document.getElementById('cr').textContent='💎 '+got+'/5';
+if(msgT>0&&--msgT==0)document.getElementById('msg').style.display='none';
+if(got>=5&&kills>=3)won=true;
+draw();requestAnimationFrame(update);}
+reset();update();
 </script>
 </body>
 </html>
